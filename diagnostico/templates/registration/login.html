@@ -14,6 +14,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn">Entrar</button>
   </form>
+  <p><a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a></p>
   <p>¿Aún no tienes cuenta? <a href="{% url 'register' %}">Crear cuenta</a></p>
 </section>
 {% endblock %}

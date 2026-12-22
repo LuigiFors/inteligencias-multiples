@@ -194,3 +194,43 @@ class ActivityAttemptAnswer(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["attempt", "question"], name="una_respuesta_por_pregunta_intento")]
+
+
+# ---------------------------------------------------------------- Auditoría (RF-08)
+class AuditLog(models.Model):
+    """Registro de eventos administrativos y de seguridad. Nunca guarda contraseñas ni secretos."""
+    class Action(models.TextChoices):
+        CREATE = "create", "Creación"
+        UPDATE = "update", "Modificación"
+        DELETE = "delete", "Eliminación"
+        ROLE_CHANGE = "role_change", "Cambio de roles"
+        LOGIN_FAILED = "login_failed", "Inicio de sesión fallido"
+        LOGIN_LOCKED = "login_locked", "Acceso bloqueado por intentos"
+        PASSWORD_RESET = "password_reset", "Solicitud de recuperación de contraseña"
+        EXPORT = "export", "Exportación de investigación"
+
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="audit_logs",
+    )
+    actor_username = models.CharField(max_length=150, blank=True)
+    action = models.CharField(max_length=40, choices=Action.choices)
+    target_model = models.CharField(max_length=80, blank=True)
+    target_id = models.CharField(max_length=64, blank=True)
+    target_repr = models.CharField(max_length=200, blank=True)
+    details = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "registro de auditoría"
+        verbose_name_plural = "registros de auditoría"
+        indexes = [
+            models.Index(fields=["action", "-created_at"]),
+            models.Index(fields=["target_model", "-created_at"]),
+        ]
+
+    def __str__(self):
+        who = self.actor_username or "sistema"
+        return f"[{self.get_action_display()}] {who} -> {self.target_model or '-'}:{self.target_id or '-'}"
+
