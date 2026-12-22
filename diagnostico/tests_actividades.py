@@ -59,6 +59,15 @@ class ContentTests(ActBase):
         self.assertEqual(ActivityQuestion.objects.count(), 32)
         self.assertEqual(ActivityChoice.objects.count(), 128)
 
+    def test_seed_es_idempotente_con_intentos_previos(self):
+        act = Activity.objects.first()
+        self.client.post(reverse("actividades:detail", args=[act.slug]), self.quiz_post(act, True))
+        self.assertEqual(ActivityAttempt.objects.count(), 1)
+        call_command("seed_actividades", verbosity=0)
+        self.assertEqual(ActivityQuestion.objects.count(), 32)
+        self.assertEqual(ActivityChoice.objects.count(), 128)
+        self.assertEqual(ActivityAttemptAnswer.objects.count(), 4)
+
     def test_actividad_mal_configurada_no_se_puede_abrir(self):
         a = Activity.objects.first()
         c = ActivityChoice.objects.filter(question__activity=a, is_correct=True).first()

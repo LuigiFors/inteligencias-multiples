@@ -102,11 +102,21 @@ class Command(BaseCommand):
             n_act += 1
             for order, (text, correct, wrong) in enumerate(questions, start=1):
                 q, _ = ActivityQuestion.objects.update_or_create(activity=activity, order=order, defaults={"text": text})
-                q.choices.all().delete()
                 options = list(wrong)
                 options.insert(order % 4, correct)   # la correcta no siempre queda en la misma posición
-                ActivityChoice.objects.bulk_create([
-                    ActivityChoice(question=q, text=t, is_correct=(t == correct), order=i)
-                    for i, t in enumerate(options, start=1)])
+                existing = {c.order: c for c in q.choices.all()}
+                for i, t in enumerate(options, start=1):
+                    is_correct = (t == correct)
+                    if i in existing:
+                        choice = existing[i]
+                        if choice.text != t or choice.is_correct != is_correct:
+                            choice.text = t
+                            choice.is_correct = is_correct
+                            choice.save(update_fields=["text", "is_correct"])
+                    else:
+                        ActivityChoice.objects.create(question=q, text=t, is_correct=is_correct, order=i)
+                for extra_order, choice in existing.items():
+                    if extra_order > len(options) and not choice.activityattemptanswer_set.exists():
+                        choice.delete()
                 n_q += 1
         self.stdout.write(self.style.SUCCESS(f"Listo: {n_act} actividades, {n_q} preguntas."))
