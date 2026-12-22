@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Historial</h1>
+  {% for a in assessments %}
+    <p><a href="{% url 'diagnostico:result' a.pk %}">{{ a.created_at|date:"j \d\e F \d\e Y, H:i" }}</a></p>
+  {% empty %}
+    <p>Aún no has hecho ningún diagnóstico. <a href="{% url 'diagnostico:start' %}">Empezar</a></p>
+  {% endfor %}
+</section>
+{% endblock %}

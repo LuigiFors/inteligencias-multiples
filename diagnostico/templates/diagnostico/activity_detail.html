@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.title }}{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <p class="note"><a href="{% url 'actividades:list' %}">← Actividades</a> · {{ activity.intelligence.name }}</p>
+  <h1>{{ activity.title }}</h1>
+  <p>{{ activity.instructions }}</p>
+  {% if error %}<p class="msg error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for q in questions %}
+    <fieldset class="q">
+      <legend class="qtext">{{ forloop.counter }}. {{ q.text }}</legend>
+      {% for c in q.choices.all %}
+      <label class="opt"><input type="radio" name="a_{{ q.pk }}" value="{{ c.pk }}" required
+        {% if c.pk|stringformat:"s" in selected %}checked{% endif %}> {{ c.text }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button class="btn">Enviar respuestas</button>
+  </form>
+</section>
+{% endblock %}

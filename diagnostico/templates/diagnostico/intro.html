@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow">
+  <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+  <p>Este diagnóstico tiene <strong>{{ total }} afirmaciones</strong> y toma entre 15 y 20 minutos.</p>
+  <p><strong>Responde pensando en lo que has hecho durante los últimos seis meses. No existen respuestas correctas o incorrectas. Elige la opción que mejor describa tu experiencia habitual.</strong></p>
+  <p>Si nunca has tenido oportunidad de hacer lo que dice una afirmación, elige <strong>«No he tenido oportunidad»</strong>: no se cuenta como cero.</p>
+  <p class="note">Los resultados son una guía para conocer tus preferencias hoy. No son una prueba psicológica ni miden tu inteligencia de forma definitiva.</p>
+  <p><a class="btn" href="{% url 'diagnostico:start' %}">{% if last %}Repetir diagnóstico{% else %}Empezar diagnóstico{% endif %}</a>
+  {% if last %}<a class="btn ghost" href="{% url 'diagnostico:latest_result' %}">Ver mi último resultado</a>{% endif %}</p>
+</section>
+{% endblock %}

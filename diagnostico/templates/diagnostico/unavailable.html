@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Diagnóstico no disponible{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>El diagnóstico no está disponible por ahora</h1>
+  <p>Estamos revisando el cuestionario. Intenta de nuevo más tarde.</p>
+  {% if problems %}
+  <div class="card"><strong>Para administradores:</strong>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

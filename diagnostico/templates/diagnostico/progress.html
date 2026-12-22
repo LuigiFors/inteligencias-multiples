@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mi progreso{% endblock %}
+{% block content %}
+<section class="wide">
+  <h1>Mi progreso</h1>
+  <p class="note">Solo tú ves estos datos. Los diagnósticos usan el índice de 0 a 100; los quizzes, el porcentaje de aciertos.</p>
+  <div id="empty" class="msg" hidden>Todavía no hay datos. <a href="{% url 'diagnostico:start' %}">Haz el diagnóstico</a> o <a href="{% url 'actividades:list' %}">prueba una actividad</a>.</div>
+  <div id="errorbox" class="msg error" role="alert" hidden>No se pudieron cargar tus datos. Recarga la página.</div>
+  <div class="card"><h2>Diagnósticos en el tiempo</h2>
+    <p id="noAssess" class="note" hidden>Necesitas al menos un diagnóstico.</p>
+    <div class="chartbox"><canvas id="lineAssess" role="img" aria-label="Índice por inteligencia en cada diagnóstico"></canvas></div></div>
+  <div class="card"><h2>Intentos de actividades</h2>
+    <p id="noAttempts" class="note" hidden>Aún no has intentado ninguna actividad.</p>
+    <div class="chartbox"><canvas id="barAttempts" role="img" aria-label="Porcentaje de aciertos por intento"></canvas></div></div>
+</section>
+<script id="api-url" type="application/json">"{% url 'api_progress' %}"</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'diagnostico/progress.js' %}"></script>
+{% endblock %}

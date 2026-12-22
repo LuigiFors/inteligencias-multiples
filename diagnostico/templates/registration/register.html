@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Crear cuenta</h1>
+  <form method="post" class="stack" novalidate>
+    {% csrf_token %}
+    {% for f in form %}
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+      {{ f }}
+      {% if f.help_text %}<small>{{ f.help_text|safe }}</small>{% endif %}
+      {{ f.errors }}
+    {% endfor %}
+    <p class="note">Tus datos se usan solo para mostrarte tu perfil. Solo tú puedes ver tus resultados.</p>
+    <button class="btn">Crear cuenta</button>
+  </form>
+  <p>¿Ya tienes cuenta? <a href="{% url 'login' %}">Entrar</a></p>
+</section>
+{% endblock %}

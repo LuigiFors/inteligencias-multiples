@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mis inteligencias{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'diagnostico/app.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'diagnostico:intro' %}">Mis inteligencias</a>
+  <nav>
+    {% if user.is_authenticated %}
+      <a href="{% url 'actividades:list' %}">Actividades</a>
+      <a href="{% url 'progress' %}">Progreso</a>
+      <a href="{% url 'diagnostico:history' %}">Historial</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Salir ({{ user.first_name|default:user.username }})</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Entrar</a>
+      <a href="{% url 'register' %}">Crear cuenta</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

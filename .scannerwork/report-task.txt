@@ -1,0 +1,6 @@
+projectKey=Plataforma-Educativa-Django
+serverUrl=http://localhost:9000
+serverVersion=26.2.0.119303
+dashboardUrl=http://localhost:9000/dashboard?id=Plataforma-Educativa-Django
+ceTaskId=41f44201-560f-4344-84e6-5175746f5ad5
+ceTaskUrl=http://localhost:9000/api/ce/task?id=41f44201-560f-4344-84e6-5175746f5ad5

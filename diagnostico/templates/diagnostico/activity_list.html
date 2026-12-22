@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Actividades{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <h1>Actividades</h1>
+  <p>Quizzes cortos para practicar cada área. Son material de práctica: su puntaje no cambia tu diagnóstico.</p>
+  {% for intel, activities in groups.items %}
+    <div class="card">
+      <h2>{{ intel.name }}</h2>
+      {% for a in activities %}
+        <p><a href="{% url 'actividades:detail' a.slug %}"><strong>{{ a.title }}</strong></a>
+        {% if a.tried %}<small> · ya lo intentaste</small>{% endif %}<br><small>{{ a.instructions }}</small></p>
+      {% endfor %}
+    </div>
+  {% empty %}
+    <p>Aún no hay actividades. Corre <code>python manage.py seed_actividades</code>.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Diagnóstico{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <h1>Diagnóstico</h1>
+  <p class="instr">Responde pensando en lo que has hecho durante los últimos seis meses. No existen respuestas correctas o incorrectas. Elige la opción que mejor describa tu experiencia habitual.</p>
+  <p class="scale"><strong>Escala:</strong>
+    {% for v, label in scale %}{{ v }} = {{ label }}{% if not forloop.last %}; {% endif %}{% endfor %}.
+  </p>
+  <p class="note">Si nunca has tenido oportunidad de hacer lo que describe una afirmación, elige «{{ na_label }}». Esa respuesta no cuenta como cero ni baja tu resultado: simplemente no se toma en cuenta.</p>
+  {% if error %}<p class="msg error" role="alert">{{ error }}</p>{% endif %}
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  <p id="stepLabel" class="note"></p>
+
+  <form method="post" id="testForm" novalidate>
+    {% csrf_token %}
+    {% for intel, questions in groups.items %}
+    <fieldset class="step">
+      <legend>Parte {{ forloop.counter }} de {{ groups|length }}</legend>
+      {% for q in questions %}
+      <div class="q" data-qid="{{ q.pk }}">
+        <p class="qtext" id="t{{ q.pk }}">{{ q.text }}</p>
+        <div class="likert" role="radiogroup" aria-labelledby="t{{ q.pk }}">
+          {% for v, label in scale %}
+          <label title="{{ label }}"><input type="radio" name="q_{{ q.pk }}" value="{{ v }}" required><span>{{ v }}</span></label>
+          {% endfor %}
+          <label class="na"><input type="radio" name="q_{{ q.pk }}" value="{{ na_value }}"><span>{{ na_label }}</span></label>
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <div class="actions">
+      <button type="button" class="btn ghost" id="prev">Anterior</button>
+      <button type="button" class="btn" id="next">Siguiente</button>
+      <button type="submit" class="btn" id="submit">Ver mis resultados</button>
+    </div>
+  </form>
+</section>
+{{ previous|json_script:"previous" }}
+<script src="{% static 'diagnostico/test.js' %}"></script>
+{% endblock %}

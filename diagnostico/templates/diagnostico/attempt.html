@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Resultado del quiz{% endblock %}
+{% block content %}
+<section class="narrow wide">
+  <p class="note"><a href="{% url 'actividades:list' %}">← Actividades</a></p>
+  <h1>{{ attempt.activity.title }}</h1>
+  <p class="bignum">{{ attempt.correct_count }} de {{ attempt.total_count }} <small>({{ attempt.score|floatformat:0 }} %)</small></p>
+  {% if attempt.duration_seconds is not None %}<p class="note">Tiempo: {{ attempt.duration_seconds }} segundos.</p>{% endif %}
+  {% for r in review %}
+  <div class="q {% if r.chosen.is_correct %}ok{% else %}bad{% endif %}">
+    <p class="qtext">{{ forloop.counter }}. {{ r.question.text }}</p>
+    <p>Tu respuesta: <strong>{{ r.chosen.text }}</strong> — {% if r.chosen.is_correct %}correcta{% else %}incorrecta{% endif %}</p>
+    {% if not r.chosen.is_correct %}<p>Respuesta correcta: <strong>{{ r.correct.text }}</strong></p>{% endif %}
+  </div>
+  {% endfor %}
+  <p><a class="btn" href="{% url 'actividades:detail' attempt.activity.slug %}">Intentar de nuevo</a>
+  <a class="btn ghost" href="{% url 'progress' %}">Ver mi progreso</a></p>
+</section>
+{% endblock %}

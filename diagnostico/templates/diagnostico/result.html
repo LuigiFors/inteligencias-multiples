@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Resultados{% endblock %}
+{% block content %}
+<section class="wide">
+  <h1>Tus resultados</h1>
+  <p class="note">Evaluación del {{ assessment.created_at|date:"j \d\e F \d\e Y, H:i" }}. Es un perfil basado en cómo percibes tus habilidades, no mide tu desempeño real ni es un diagnóstico psicológico.</p>
+  {% if na_total %}<p class="msg">Marcaste «No he tenido oportunidad» en {{ na_total }} afirmación{{ na_total|pluralize:"es" }}. No se tomaron en cuenta en el cálculo.</p>{% endif %}
+
+  <div class="grid">
+    <div class="chartbox"><canvas id="radar" aria-label="Gráfica de radar con tu perfil" role="img"></canvas></div>
+    <div>
+      <h2>Tu perfil (índice de 0 a 100)</h2>
+      <ul class="bars">
+        {% for s in scores %}
+        <li>
+          {% if s.percentage is not None %}
+          <div class="row"><span>{{ s.intelligence.name }}</span><span>{{ s.percentage|floatformat:0 }}</span></div>
+          <div class="track"><div class="fill" style="width: {{ s.percentage|floatformat:0 }}%"></div></div>
+          <small>Promedio {{ s.average|floatformat:1 }} de 5 · {{ s.answered_count }} de {{ s.total_count }} respuestas válidas · {{ s.band }}</small>
+          {% else %}
+          <div class="row"><span>{{ s.intelligence.name }}</span><span>—</span></div>
+          <div class="track"></div>
+          <small>Datos insuficientes: respondiste {{ s.answered_count }} de {{ s.total_count }} y se necesitan al menos {{ min_answered }}. Puedes explorar actividades de esta área y repetir el diagnóstico.</small>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% if can_compare %}
+  <div class="grid two">
+    <div class="card">
+      <h2>Mayor puntuación relativa</h2>
+      {% for s in strongest %}<p><strong>{{ s.intelligence.name }}</strong> ({{ s.percentage|floatformat:0 }})<br><small>{{ s.intelligence.description }}</small></p>{% endfor %}
+    </div>
+    <div class="card">
+      <h2>Áreas para explorar con actividades</h2>
+      {% for s in weakest %}<p><strong>{{ s.intelligence.name }}</strong> ({{ s.percentage|floatformat:0 }})<br><small>{{ s.intelligence.description }}</small></p>{% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <p class="note">Hubo pocas áreas con respuestas suficientes, por eso no se comparan entre sí.</p>
+  {% endif %}
+
+  {% if recommendations %}
+  <div class="card">
+    <h2>Actividades recomendadas</h2>
+    {% for a, reason in recommendations %}
+      <p><a href="{% url 'actividades:detail' a.slug %}"><strong>{{ a.title }}</strong></a> ({{ a.intelligence.name }})<br><small>{{ reason }}</small></p>
+    {% endfor %}
+    <small>Se recomiendan actividades de tus áreas «para explorar» y de las que tuvieron datos insuficientes. <a href="{% url 'actividades:list' %}">Ver todas</a></small>
+  </div>
+  {% endif %}
+
+  <details class="card">
+    <summary>¿Cómo se calculó?</summary>
+    <p>Cada área tiene {{ per_area }} afirmaciones respondidas del 1 al 5. Calculamos el promedio de tus respuestas válidas en esa área (entre 1 y 5) y lo convertimos a un índice de 0 a 100 con <code>(promedio − 1) ÷ 4 × 100</code>. Un índice de 0 significa que respondiste 1 en todo el área y 100 que respondiste 5.</p>
+    <p>Las respuestas «No he tenido oportunidad» se excluyen: no valen cero. Si en un área respondiste menos de {{ min_answered }} afirmaciones, no se calcula su índice para no dar un dato engañoso. Las etiquetas comparan tus áreas entre sí; no hay áreas «buenas» o «malas», y el perfil puede cambiar con el tiempo.</p>
+  </details>
+
+  <p><a class="btn" href="{% url 'diagnostico:start' %}">Repetir diagnóstico</a>
+  <a class="btn ghost" href="{% url 'diagnostico:history' %}">Ver historial</a></p>
+</section>
+{{ chart|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'diagnostico/result.js' %}"></script>
+{% endblock %}
